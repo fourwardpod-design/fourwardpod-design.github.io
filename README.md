@@ -10,9 +10,10 @@ node ../tools/serve.js . 4174
 
 ## Files
 
-- `index.html` — the homepage (hero, lane showcase, trusted-by wall, services, numbers, work, team cards, process, booking calendar, footer)
+- `index.html` — the homepage (hero with the AI check and the client logos, lane showcase, services, numbers, work, team cards, process, booking calendar, footer)
 - `css/site.css` — design system: white ground, hairline grid, Inter Tight / Inter / JetBrains Mono, gold accent, lane colours as small markers
 - `js/site.js` — nav, tabs, reveal, hanging team cards, booking calendar
+- `js/aurora.js` — the moving aurora behind the homepage hero (homepage only)
 - `assets/logos/` — monochrome client logos (`manifest.json` lists sources); raw originals in `assets/logos/raw/`
 - `assets/team/` — team portraits; `assets/qr/` — LinkedIn QR codes; `assets/proof/` — screenshots used as evidence
 
@@ -42,6 +43,12 @@ Results are cached in the visitor's browser for 24 hours per domain. The page fe
 
 The literal engine answers ("what ChatGPT says") need API keys, so they live in `server/ai-check-worker.js`, a Cloudflare Worker you deploy once with your OpenAI, Perplexity and Gemini keys. Paste its URL into `aiCheckUrl` at the top of `js/site.js` and three "X says" cards appear under the checks, each flagged with whether the answer names the brand.
 
+## The hero aurora
+
+The homepage hero sits on a slow aurora in the four lane colours (orange, pink, violet, teal) over a white sky. `js/aurora.js` draws it with a small WebGL shader on `<canvas id="aurora">`; `COLORS`, `SKY` and `SPEED` at the top of that file are the things to tune. It runs at 30 frames a second, at about half resolution on a laptop, and stops while the hero is off screen or the tab is in the background. With reduced motion or `?static=1` it draws one still frame. Without WebGL or JavaScript the gradient on `.aur-sky` in `css/site.css` is the sky, so the hero never depends on the script.
+
+The styles are scoped to `body.has-aurora` and `.hero-aurora`, so the check tool page, which shares `#vis`, is unchanged. While idle the check is the glass bar; once it scans it becomes the usual white card and the page scrolls it into view.
+
 ## The Talk bar
 
 The floating pill at the bottom (modelled on Conduit's composer) has no backend. It answers the usual questions with short replies that point at the section carrying the proof, and hands anything else to the team by email with the message pre-filled. The intents and answers are the `answers` list in the Talk block of `js/site.js`; add a line there to teach it a new question. The mic uses the browser's own speech recognition (Chrome, Edge, Safari) and hides itself elsewhere. To connect a real assistant later, replace the `reply()` function with a fetch to your endpoint.
@@ -51,4 +58,5 @@ The floating pill at the bottom (modelled on Conduit's composer) has no backend.
 - `?talk=Your+question` — opens the Talk sheet with that question asked
 
 - `?static=1` — reveal everything at once, no scroll animations
+- `?aurora=12` — freeze the hero aurora at that second
 - `?flip=2,3` — pre-flip team cards by number
