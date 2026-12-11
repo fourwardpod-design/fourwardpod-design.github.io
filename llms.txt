@@ -29,6 +29,9 @@ Fourward was founded in 2026 by Sharang Misri, Deepak Sharma, Geetanjali Sharma 
 
 ## Blog
 
+- [Internal linking tools](https://www.fourwardhq.com/blog/best-internal-linking-tools/): Best internal linking tools in 2026: Link Whisper, Rank Math, Yoast SEO Premium, InLinks, LinkStorm, Ahrefs Site Audit and Google Search Console, with pricing and fit for SaaS blogs.
+- [Enterprise SEO platforms](https://www.fourwardhq.com/blog/enterprise-seo-software-platform/): Best enterprise SEO software platforms in 2026: Conductor, BrightEdge, seoClarity, Botify, Semrush Enterprise, Ahrefs Enterprise and Fourward's free AI visibility check, compared on price, AI Overview tracking and fit for large SaaS sites.
+- [B2B marketing automation software](https://www.fourwardhq.com/blog/marketing-automation-software-for-b2b/): Best marketing automation software for B2B in 2026: HubSpot Marketing Hub, Salesforce Account Engagement, Microsoft Dynamics 365 Customer Insights, ActiveCampaign and Customer.io, with prices and CRM fit.
 - [Ahrefs alternatives](https://www.fourwardhq.com/blog/ahrefs-alternatives/): Best Ahrefs alternatives in 2026 by job: Semrush, SE Ranking, Majestic, AccuRanker, Google Search Console and Fourward's free AI visibility check, with pricing.
 - [Rank tracking tools](https://www.fourwardhq.com/blog/best-rank-tracking-tools/): Best rank tracking tools in 2026: Semrush, SEOmonitor, SE Ranking, Ahrefs, AccuRanker, Advanced Web Ranking, Nightwatch, Mangools SERPWatcher and Fourward's free AI visibility check, compared on update frequency, keyword limits, price and AI answer tracking.
 - [G2 reviews for SaaS](https://www.fourwardhq.com/blog/g2-reviews-for-saas/): G2 reviews for SaaS: how to earn them without buying them, G2 Grid thresholds (10 reviews per category), the November 2026 incentive rules, FTC rules and G2's role in AI answers.
