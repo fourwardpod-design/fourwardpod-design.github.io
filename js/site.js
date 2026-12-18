@@ -8,8 +8,9 @@
 (function () {
   'use strict';
 
-  /* ---------- 0. canonical host: the mirrors (pages.dev, github.io, bare domain) send people to www ---------- */
-  if (/\.(pages\.dev|github\.io)$/.test(location.hostname) || location.hostname === 'fourwardhq.com') {
+  /* ---------- 0. canonical host: the mirrors (fourward.pages.dev, github.io, bare domain) send people to www.
+     Branch and PR previews (<branch>.fourward.pages.dev) stay put, so changes can be checked before they go live. ---------- */
+  if ((/\.(pages\.dev|github\.io)$/.test(location.hostname) && !/\.fourward\.pages\.dev$/.test(location.hostname)) || location.hostname === 'fourwardhq.com') {
     location.replace('https://www.fourwardhq.com' + location.pathname + location.search + location.hash);
   }
 

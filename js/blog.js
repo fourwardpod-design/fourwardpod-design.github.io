@@ -142,19 +142,75 @@
 })();
 
 /* ---------- blog homepage: topic tabs, search and feed pages (main.bh) ---------- */
+/* search looks at each card (title, summary, tag, author) and at the full text of each post,
+   loaded once from search-index.json the first time someone uses the search box */
 (function () {
   var main = document.querySelector('main.bh'); if (!main) return;
   var $$ = function (s) { return Array.prototype.slice.call(main.querySelectorAll(s)); };
   var items = $$('.bh-item'), pages = main.querySelector('.bh-pages'), empty = main.querySelector('.bh-empty');
   var input = main.querySelector('.bh-search input'), feed = main.querySelector('#feed');
-  var PER = 12, cat = 'all', q = '', page = 1;
-  items.forEach(function (li) { li._q = li.textContent.toLowerCase(); });
+  var PER = 12, cat = 'all', q = '', words = [], page = 1, full = null, loading = false;
+  var low = function (s) { return s.toLowerCase(); };
+  items.forEach(function (li) {
+    li._q = low(li.textContent);
+    var a = li.querySelector('a'); li._slug = a ? (a.getAttribute('href') || '').replace(/^\.?\/?|\/$/g, '') : '';
+  });
+  function loadFull() {
+    if (full || loading || !window.fetch) return;
+    loading = true;
+    fetch('search-index.json?v=1', { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (list) {
+      if (!list) return;
+      full = {};
+      list.forEach(function (p) { full[p.s] = { t: p.t, l: low(p.t) }; });
+      if (q) render(false);
+    }).catch(function () {}).then(function () { loading = false; });
+  }
+  // every word of the query must appear in the card or in the post; card matches come first
+  function hit(li) {
+    if (!words.length) return 1;
+    var body = full && full[li._slug] ? full[li._slug].l : '';
+    var inCard = true;
+    for (var i = 0; i < words.length; i++) {
+      if (li._q.indexOf(words[i]) >= 0) continue;
+      inCard = false;
+      if (body.indexOf(words[i]) < 0) return 0;
+    }
+    return inCard ? 1 : 2;
+  }
+  // a short line from the post around the first word that is not on the card
+  function snippet(li) {
+    var p = full && full[li._slug]; if (!p) return null;
+    var w = null;
+    for (var i = 0; i < words.length; i++) if (li._q.indexOf(words[i]) < 0) { w = words[i]; break; }
+    w = w || words[0];
+    var at = p.l.indexOf(w); if (at < 0) return null;
+    var from = Math.max(0, at - 60), to = Math.min(p.t.length, at + w.length + 90);
+    while (from > 0 && p.t.charAt(from - 1) !== ' ' && at - from < 80) from--;
+    while (to < p.t.length && p.t.charAt(to) !== ' ' && to - at < 180) to++;
+    var el = document.createElement('p'); el.className = 'bh-hit';
+    el.appendChild(document.createTextNode((from > 0 ? '…' : '') + p.t.slice(from, at)));
+    var m = document.createElement('mark'); m.textContent = p.t.substr(at, w.length); el.appendChild(m);
+    el.appendChild(document.createTextNode(p.t.slice(at + w.length, to) + (to < p.t.length ? '…' : '')));
+    return el;
+  }
   function render(scroll) {
-    var shown = items.filter(function (li) { return (cat === 'all' || li.getAttribute('data-cat') === cat) && (!q || li._q.indexOf(q) >= 0); });
+    var first = [], second = [];
+    items.forEach(function (li) {
+      var old = li.querySelector('.bh-hit'); if (old) old.parentNode.removeChild(old);
+      if (cat !== 'all' && li.getAttribute('data-cat') !== cat) return;
+      var h = hit(li); if (h === 1) first.push(li); else if (h === 2) second.push(li);
+    });
+    var shown = first.concat(second);
     var n = Math.max(1, Math.ceil(shown.length / PER)); if (page > n) page = n;
     items.forEach(function (li) { li.hidden = true; });
-    shown.slice((page - 1) * PER, page * PER).forEach(function (li) { li.hidden = false; });
-    empty.hidden = shown.length > 0;
+    var list = items.length ? items[0].parentNode : null;
+    if (list) shown.forEach(function (li) { list.appendChild(li); });
+    if (!q && list) items.forEach(function (li) { list.appendChild(li); }); // back to newest first
+    shown.slice((page - 1) * PER, page * PER).forEach(function (li) {
+      li.hidden = false;
+      if (second.indexOf(li) >= 0) { var sn = snippet(li), box = li.querySelector('.bh-it-main'); if (sn && box) box.appendChild(sn); }
+    });
+    empty.hidden = shown.length > 0 || (!!q && loading);
     main.classList.toggle('is-filtering', cat !== 'all' || !!q);
     pages.innerHTML = '';
     if (n > 1) {
@@ -167,6 +223,12 @@
     if (scroll && feed) feed.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   }
   $$('button[data-cat]').forEach(function (b) { b.addEventListener('click', function () { cat = b.getAttribute('data-cat'); page = 1; render(cat !== 'all' || !!b.closest('.bh-cats')); }); });
-  if (input) input.addEventListener('input', function () { q = input.value.trim().toLowerCase(); page = 1; render(false); });
+  if (input) {
+    input.addEventListener('focus', loadFull);
+    input.addEventListener('input', function () {
+      q = low(input.value.trim()); words = q ? q.split(/\s+/) : []; page = 1;
+      loadFull(); render(false);
+    });
+  }
   render(false);
 })();
